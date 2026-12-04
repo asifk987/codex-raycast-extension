@@ -216,6 +216,10 @@
         {
           "title": "iTerm2",
           "value": "iterm"
+        },
+        {
+          "title": "Rex",
+          "value": "rex"
         }
       ]
     },
@@ -229,7 +233,7 @@
     }
   ],
   "dependencies": {
-    "@raycast/api": "^2.5.1",
+    "@raycast/api": "^2.15.1",
     "@raycast/utils": "^2.2.6"
   },
   "devDependencies": {

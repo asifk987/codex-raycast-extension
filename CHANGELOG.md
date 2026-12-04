@@ -2,23 +2,16 @@
 
 ## [Streaming Search, Search Projects, and Bug Fixes] - {PR_MERGE_DATE}
 
-- Added Delete Thread, which permanently deletes a thread after you confirm
-- Added Show Matches, which lists every place a transcript search term appears in a thread's messages and opens that part of the conversation
-- Thread details show the Git branch, and clicking it copies the name
-- Search Projects shows each project's folder, and each thread's folder in projects with more than one folder
-- Usage Stats lists each rate limit reset credit with its own expiry date
-- MCP server changes now stop if the server's configuration changed after you opened it
-- Renamed Browse Projects to Search Projects
-- In Search Projects, Open in Desktop is now Open in Codex, and New Thread takes an optional prompt
-- Renamed the New Thread Mode setting to Default Mode, with Codex, Work, and Chat options
-- Detects the Codex CLI in current ChatGPT app versions
-- Show Configuration now hides credentials in MCP server URLs and command arguments
-- MCP server details now say when tool discovery failed
-- Usage Stats shows Unavailable when daily usage is missing, and warns when included usage is blocked
-- Search results update after you archive or rename a thread
-- Transcript search can show matches while it is still running, with Codex CLI 0.171 or later
-- Leaving a summary, moving between threads, or closing Search Threads during Auto Rename now stops the work in progress
-- Bulk Auto Rename now says up front when Raycast AI is unavailable
+- Transcript search streams results on Codex CLI 0.171 or later. Show Matches lists all message matches and opens them in context. Results refresh after archiving or renaming a thread
+- Thread icons now match their source badge colors. Removed live status badges and the Needs Attention section because they could miss activity in other Codex sessions
+- Added permanent thread deletion with confirmation
+- Thread badges show the originating client, model version, and parent folder. Click the Git branch to copy it
+- Browse Projects is now Search Projects. It shows project folders and each thread's folder in multi-folder projects. Open in Desktop is now Open in Codex, and New Thread takes an optional prompt
+- Default Mode, formerly New Thread Mode, offers Codex, Work, and Chat. The extension detects the Codex CLI in current ChatGPT builds
+- Show Configuration redacts credentials in MCP server URLs and command arguments. Manage MCP Servers reports tool discovery failures and stops edits if the configuration has changed since you opened it
+- Usage Stats shows each reset credit's expiry, marks missing daily usage as unavailable, and warns when included usage is blocked
+- Leaving a summary, switching threads, or closing Search Threads during Auto Rename stops the work in progress. Bulk Auto Rename checks Raycast AI availability up front
+- Added Rex as a Terminal App choice for Resume in Terminal
 
 ## [MCP Servers, Projects, and Usage Stats] - 2026-09-08
 

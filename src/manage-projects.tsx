@@ -25,7 +25,6 @@ import {
 } from "./utils/desktop-projects";
 import {
   getBranchSubtitle,
-  getStatusAccessory,
   getThreadIconAccessory,
   getUpdatedAtAccessory,
 } from "./utils/display";
@@ -585,10 +584,7 @@ function ProjectThreadItem({
       }
       icon={getThreadIconAccessory(thread)}
       keywords={[thread.id, thread.cwd, thread.gitInfo?.branch ?? ""]}
-      accessories={[
-        getStatusAccessory(thread),
-        getUpdatedAtAccessory(thread),
-      ].filter((accessory) => accessory !== undefined)}
+      accessories={[getUpdatedAtAccessory(thread)]}
       actions={
         <ThreadRowActions
           thread={thread}

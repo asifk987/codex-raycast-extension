@@ -193,11 +193,7 @@ export type McpServerRuntimeStatus =
 export type CodexMcpServerStatus = {
   name: string;
   authStatus:
-    | "unknown"
-    | "unsupported"
-    | "notLoggedIn"
-    | "bearerToken"
-    | "oAuth";
+    "unknown" | "unsupported" | "notLoggedIn" | "bearerToken" | "oAuth";
   runtimeStatus?: McpServerRuntimeStatus | null;
   pluginId?: string | null;
   tools: Record<string, { name: string; title?: string | null }>;
@@ -413,15 +409,6 @@ type AppServerErrorResponse = {
   };
 };
 
-export type CodexThreadStatus =
-  | { type: "notLoaded" }
-  | { type: "idle" }
-  | { type: "systemError" }
-  | {
-      type: "active";
-      activeFlags: Array<"waitingOnApproval" | "waitingOnUserInput">;
-    };
-
 export type CodexThreadSource =
   | "cli"
   | "vscode"
@@ -459,10 +446,10 @@ export type CodexThread = {
   reasoningEffort: string | null;
   createdAt: number;
   updatedAt: number;
-  status: CodexThreadStatus;
   path: string | null;
   cwd: string;
   cliVersion: string;
+  originator: string | null;
   source: CodexThreadSource;
   agentNickname: string | null;
   agentRole: string | null;
@@ -1067,8 +1054,7 @@ export type ReadThreadsResult = {
 };
 
 type ReadThreadOutcome =
-  | { thread: CodexThread }
-  | { unavailableThreadId: string };
+  { thread: CodexThread } | { unavailableThreadId: string };
 
 export async function readThreads(
   threadIds: string[],
@@ -1378,10 +1364,10 @@ function normalizeListedThread(thread: CodexThread): CodexThread {
     reasoningEffort: thread.reasoningEffort ?? null,
     createdAt: thread.createdAt,
     updatedAt: thread.updatedAt,
-    status: thread.status,
     path: thread.path,
     cwd: thread.cwd,
     cliVersion: thread.cliVersion,
+    originator: thread.originator ?? null,
     source: thread.source,
     agentNickname: thread.agentNickname,
     agentRole: thread.agentRole,

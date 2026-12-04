@@ -39,8 +39,7 @@ View your Codex rate limits and token usage.
 
 Browse active and archived Codex threads. Search recent names, working directories, and previews immediately; queries of at least three characters search your full transcript history.
 
-- Threads waiting on your approval or input are grouped at the top.
-- Each thread shows its working directory, git branch, status, model and reasoning effort, and subagent count.
+- Each thread shows its working directory, git branch, model and reasoning effort, and subagent count.
 - **Resume** in the Codex app, or in your terminal with the `codex resume` command. Resume in Terminal opens the app set in the **Terminal App** preference.
 - **Browse Child Threads** to see what a thread started: subagents, scheduled automations, and the review, compaction, memory, and Guardian threads Codex runs on its own.
 - **Summarize** a thread, then copy or paste the result, or **auto-rename** it with Raycast AI. You can also rename the last 5 to 50 threads in one pass.
@@ -91,7 +90,7 @@ Open Codex in the ChatGPT desktop app.
 | **Default Mode**              | Which mode new threads open in: Codex, Work, or Chat. Working directory settings apply to Codex and Work.                         |
 | **Default Working Directory** | Default directory for all new Codex threads, used when you don't pick a folder.                                                   |
 | **Working Directory Root**    | Folder whose direct subfolders become the working directory choices in New Thread with Prompt (for example, ~/projects or ~/dev). |
-| **Terminal App**              | Terminal that Resume in Terminal opens: Terminal, Ghostty (1.3 or later), or iTerm2.                                              |
+| **Terminal App**              | Terminal that Resume in Terminal opens: Terminal, Ghostty (1.3 or later), iTerm2, or Rex.                                         |
 | **Codex CLI Path**            | Path to the Codex CLI binary. Leave blank to auto-detect using the search order above.                                            |
 
 ## Contributing via Raycast

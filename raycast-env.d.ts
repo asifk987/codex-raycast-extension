@@ -15,7 +15,7 @@ type ExtensionPreferences = {
   /** Working Directory Root - Folder whose subfolders become working directory choices (for example, ~/projects or ~/dev) */
   "projectsDirectory"?: string,
   /** Terminal App - Terminal opened by thread actions */
-  "terminalApp": "terminal" | "ghostty" | "iterm",
+  "terminalApp": "terminal" | "ghostty" | "iterm" | "rex",
   /** Codex CLI Path - Codex CLI binary path (leave blank to auto-detect) */
   "codexCliPath"?: string
 }

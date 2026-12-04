@@ -54,7 +54,6 @@ import {
   automationColor,
   automationIcon,
   getModelTag,
-  getStatusAccessory,
   getThreadIconAccessory,
   getUpdatedAtAccessory,
   maintenanceColor,
@@ -110,11 +109,6 @@ type ThreadScope = "active" | "archived";
 type WorkingDirectoryFilter = {
   cwd: string | null;
   setCwd: (cwd: string | null) => Promise<void> | void;
-};
-
-type ThreadResultSection = {
-  title: "Needs Attention" | "Active Threads" | "Archived Threads";
-  results: CodexThreadSearchResult[];
 };
 
 const autoRenameBatchSizes = [5, 10, 25, 50] as const;
@@ -355,10 +349,6 @@ export default function CodexThreadsCommand() {
     () => displayedThreadResults.map((result) => result.thread),
     [displayedThreadResults],
   );
-  const threadResultSections = useMemo(
-    () => buildThreadResultSections(displayedThreadResults, archived),
-    [archived, displayedThreadResults],
-  );
   const effectiveSelectedThreadId =
     selectedThreadId &&
     displayedThreads.some((thread) => thread.id === selectedThreadId)
@@ -520,17 +510,16 @@ export default function CodexThreadsCommand() {
       }
       throttle
     >
-      {threadResultSections.map((section) => (
+      {displayedThreadResults.length > 0 ? (
         <List.Section
-          key={section.title}
-          title={section.title}
+          title={archived ? "Archived Threads" : "Active Threads"}
           subtitle={
             transcriptSearchWarning
-              ? `${section.results.length} (transcript search unavailable)`
-              : String(section.results.length)
+              ? `${displayedThreadResults.length} (transcript search unavailable)`
+              : String(displayedThreadResults.length)
           }
         >
-          {section.results.map(({ thread, match }) => {
+          {displayedThreadResults.map(({ thread, match }) => {
             const threadChildCounts = childCounts.get(thread.id) ?? noChildren;
             const isSelected = thread.id === effectiveSelectedThreadId;
             // The preview keeps its last result while loading or hidden, so
@@ -620,7 +609,7 @@ export default function CodexThreadsCommand() {
             );
           })}
         </List.Section>
-      ))}
+      ) : null}
       {!isLoading &&
       !(shouldSearchTranscripts && isSearching) &&
       displayedThreadResults.length === 0 ? (
@@ -663,48 +652,6 @@ export default function CodexThreadsCommand() {
       ) : null}
     </List>
   );
-}
-
-function buildThreadResultSections(
-  results: CodexThreadSearchResult[],
-  archived: boolean,
-): ThreadResultSection[] {
-  if (archived) {
-    return results.length > 0 ? [{ title: "Archived Threads", results }] : [];
-  }
-
-  const needsAttention = results
-    .filter(({ thread }) => getAttentionPriority(thread) > 0)
-    .sort(
-      (left, right) =>
-        getAttentionPriority(right.thread) -
-          getAttentionPriority(left.thread) ||
-        right.thread.updatedAt - left.thread.updatedAt,
-    );
-  const activeThreads = results.filter(
-    ({ thread }) => getAttentionPriority(thread) === 0,
-  );
-
-  const sections: ThreadResultSection[] = [];
-  if (needsAttention.length > 0) {
-    sections.push({ title: "Needs Attention", results: needsAttention });
-  }
-  if (activeThreads.length > 0) {
-    sections.push({ title: "Active Threads", results: activeThreads });
-  }
-  return sections;
-}
-
-function getAttentionPriority(thread: CodexThread): number {
-  if (thread.status.type !== "active") {
-    return 0;
-  }
-
-  if (thread.status.activeFlags.includes("waitingOnApproval")) {
-    return 2;
-  }
-
-  return thread.status.activeFlags.includes("waitingOnUserInput") ? 1 : 0;
 }
 
 function matchesWorkingDirectory(
@@ -1667,17 +1614,16 @@ function getThreadAccessories(
   }
 
   const accessories: List.Item.Accessory[] = [];
-  const statusAccessory = getStatusAccessory(thread);
 
   if (!projectCwd && thread.cwd.trim()) {
+    const path = tildeifyPath(thread.cwd);
+    const folders = path.split("/").filter(Boolean);
+    const folderLabel =
+      folders.length > 2 ? `.../${folders.slice(-2).join("/")}` : path;
     accessories.push({
-      tag: { value: getProjectName(thread.cwd), color: Color.Blue },
+      tag: { value: folderLabel, color: Color.Blue },
       tooltip: thread.cwd,
     });
-  }
-
-  if (statusAccessory) {
-    accessories.push(statusAccessory);
   }
 
   if (directSubagentCount > 0) {
@@ -1704,8 +1650,10 @@ function buildThreadDetail(
   isLatestMessagesLoading = false,
   latestMessagesError?: Error,
 ) {
-  const sourceDescriptor = getCodexSourceDescriptor(thread.source);
+  const sourceDescriptor = getCodexSourceDescriptor(thread);
   const agentLabel = getThreadAgentLabel(thread);
+  const showSourceTag =
+    !agentLabel || getChildThreadKind(thread.source) !== "subagent";
   const branch = thread.gitInfo?.branch?.trim();
   const latestTurnsMarkdown = getLatestTurnsMarkdown(
     latestMessages,
@@ -1726,12 +1674,12 @@ function buildThreadDetail(
       metadata={
         <List.Item.Detail.Metadata>
           <List.Item.Detail.Metadata.TagList title="Overview">
-            {sourceDescriptor.isSubagent && agentLabel ? null : (
+            {showSourceTag ? (
               <List.Item.Detail.Metadata.TagList.Item
                 text={sourceDescriptor.label}
                 color={sourceDescriptor.color}
               />
-            )}
+            ) : null}
             {agentLabel ? (
               <List.Item.Detail.Metadata.TagList.Item
                 text={agentLabel}

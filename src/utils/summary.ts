@@ -419,7 +419,7 @@ function buildThreadMetadataBlock(thread: CodexThread) {
     `existing_title: ${getThreadDisplayTitle(thread)}`,
     `project: ${getProjectName(thread.cwd)} (${tildeifyPath(thread.cwd)})`,
     `branch: ${thread.gitInfo?.branch ?? "unknown"}`,
-    `source: ${getCodexSourceDescriptor(thread.source).label}`,
+    `source: ${getCodexSourceDescriptor(thread).label}`,
   ].join("\n");
 }
 

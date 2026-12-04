@@ -687,8 +687,7 @@ type McpServerFormProps = {
   folderContext: string | null;
   onChanged: () => Promise<void>;
 } & (
-  | { mode: "add"; record?: never }
-  | { mode: "edit"; record: McpServerRecord }
+  { mode: "add"; record?: never } | { mode: "edit"; record: McpServerRecord }
 );
 
 function McpServerForm(props: McpServerFormProps) {
