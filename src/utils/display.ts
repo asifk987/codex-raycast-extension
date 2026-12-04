@@ -172,7 +172,7 @@ export function getCodexSourceDescriptor({
     };
   }
 
-  const systemKind = getSystemSubagentKind(subAgent.other);
+  const systemKind = getSystemSubagentKind(source);
   if (systemKind === "guardian") {
     return {
       icon: { light: "guardian-light.svg", dark: "guardian-dark.svg" },

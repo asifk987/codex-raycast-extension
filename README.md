@@ -39,6 +39,7 @@ View your Codex rate limits and token usage.
 
 Browse active and archived Codex threads. Search recent names, working directories, and previews immediately; queries of at least three characters search your full transcript history.
 
+- Guardian approval reviews are hidden by default. Choose **Show Guardian Reviews** in Actions to include them in the list and search results, independently of **Show Child Threads**.
 - Each thread shows its working directory, git branch, model and reasoning effort, and subagent count.
 - **Resume** in the Codex app, or in your terminal with the `codex resume` command. Resume in Terminal opens the app set in the **Terminal App** preference.
 - **Browse Child Threads** to see what a thread started: subagents, scheduled automations, and the review, compaction, memory, and Guardian threads Codex runs on its own.

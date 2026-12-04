@@ -24,7 +24,14 @@ import {
   usePromise,
 } from "@raycast/utils";
 import { pathToFileURL } from "node:url";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   archiveThread,
   buildResumeCommand,
@@ -60,7 +67,7 @@ import {
   subagentIcon,
 } from "./utils/display";
 import { probeThreadWriterLock } from "./utils/thread-writer-lock";
-import { getChildThreadKind } from "./utils/threads";
+import { getChildThreadKind, isVisibleInThreadSearch } from "./utils/threads";
 import {
   mapTranscriptSearchResults,
   mergeThreadSearchResults,
@@ -143,6 +150,18 @@ export default function CodexThreadsCommand() {
   const [showChildThreads, setShowChildThreads] = useCachedState(
     "codex-threads-show-subagents",
     false,
+  );
+  const [showGuardianReviews, setShowGuardianReviews] = useCachedState(
+    "codex-threads-show-guardian-reviews",
+    false,
+  );
+  const isVisibleThread = useCallback(
+    (thread: CodexThread) =>
+      isVisibleInThreadSearch(thread, {
+        showChildThreads,
+        showGuardianReviews,
+      }),
+    [showChildThreads, showGuardianReviews],
   );
   const [workingDirectoryFilterPath, setWorkingDirectoryFilterPath] =
     useCachedState<string | null>("codex-threads-project-filter-cwd", null);
@@ -264,8 +283,8 @@ export default function CodexThreadsCommand() {
     [allThreads],
   );
   const visibleThreads = useMemo(
-    () => (showChildThreads ? cwdThreads : cwdThreads.filter(isRootThread)),
-    [cwdThreads, showChildThreads],
+    () => cwdThreads.filter(isVisibleThread),
+    [cwdThreads, isVisibleThread],
   );
   const trimmedSearchText = searchText.trim();
   const shouldSearchTranscripts = trimmedSearchText.length >= 3;
@@ -326,7 +345,7 @@ export default function CodexThreadsCommand() {
         currentTranscriptHits.filter(
           ({ thread }) =>
             matchesWorkingDirectory(thread, workingDirectoryFilterPath) &&
-            (showChildThreads || isRootThread(thread)),
+            isVisibleThread(thread),
         ),
       );
       return mergeThreadSearchResults(metadataResults, transcriptResults);
@@ -340,7 +359,7 @@ export default function CodexThreadsCommand() {
   }, [
     currentTranscriptHits,
     metadataResults,
-    showChildThreads,
+    isVisibleThread,
     trimmedSearchText,
     visibleThreads,
     workingDirectoryFilterPath,
@@ -470,6 +489,26 @@ export default function CodexThreadsCommand() {
     );
   }
 
+  const visibilityActions = (
+    <>
+      <Action
+        title={showChildThreads ? "Hide Child Threads" : "Show Child Threads"}
+        icon={showChildThreads ? Icon.EyeDisabled : subagentIcon}
+        shortcut={{ modifiers: ["cmd", "shift"], key: "s" }}
+        onAction={() => setShowChildThreads(!showChildThreads)}
+      />
+      <Action
+        title={
+          showGuardianReviews
+            ? "Hide Guardian Reviews"
+            : "Show Guardian Reviews"
+        }
+        icon={showGuardianReviews ? Icon.EyeDisabled : Icon.Eye}
+        onAction={() => setShowGuardianReviews(!showGuardianReviews)}
+      />
+    </>
+  );
+
   return (
     <List
       isLoading={isLoading || (shouldSearchTranscripts && isSearching)}
@@ -573,7 +612,7 @@ export default function CodexThreadsCommand() {
                   <ThreadActions
                     archived={archived}
                     isShowingDetail={isShowingDetail}
-                    showChildThreads={showChildThreads}
+                    visibilityActions={visibilityActions}
                     onArchiveFilterChange={setThreadScope}
                     onRefresh={refreshThreadsAndSelectedMessages}
                     onForkCreated={(threadId) => {
@@ -594,9 +633,6 @@ export default function CodexThreadsCommand() {
                     }
                     onToggleDetail={() => {
                       setIsShowingDetail(!isShowingDetail);
-                    }}
-                    onToggleShowSubagents={() => {
-                      setShowChildThreads(!showChildThreads);
                     }}
                     autoRenameCandidates={displayedThreads}
                     autoRenameSignal={unmountSignal}
@@ -629,14 +665,7 @@ export default function CodexThreadsCommand() {
           })}
           actions={
             <ActionPanel>
-              {!showChildThreads && cwdThreads.length > 0 ? (
-                <Action
-                  title="Show Child Threads"
-                  icon={subagentIcon}
-                  shortcut={{ modifiers: ["cmd", "shift"], key: "s" }}
-                  onAction={() => setShowChildThreads(true)}
-                />
-              ) : null}
+              {visibilityActions}
               {workingDirectoryFilterPath ? (
                 <Action
                   title="Clear Folder Filter"
@@ -659,10 +688,6 @@ function matchesWorkingDirectory(
   projectCwd: string | null,
 ): boolean {
   return !projectCwd || thread.cwd === projectCwd;
-}
-
-function isRootThread(thread: CodexThread): boolean {
-  return thread.parentThreadId === null;
 }
 
 function getThreadSubtitle(
@@ -695,7 +720,7 @@ function getEmptyViewTitle(
   }
 
   if (unfilteredCount > 0) {
-    return "Child Threads Hidden";
+    return "Threads Hidden";
   }
 
   return archived ? "No Archived Threads" : "No Threads Found";
@@ -729,7 +754,7 @@ function getEmptyViewDescription({
   }
 
   if (unfilteredCount > 0) {
-    return "Press ⌘⇧S to show child threads.";
+    return "Use Actions to show child threads or Guardian reviews.";
   }
 
   if (workingDirectoryFilterPath) {
@@ -746,14 +771,13 @@ function getEmptyViewDescription({
 function ThreadActions({
   archived,
   isShowingDetail,
-  showChildThreads,
+  visibilityActions,
   onArchiveFilterChange,
   onForkCreated,
   onThreadRemoved,
   onRefresh,
   onThreadsChanged,
   onToggleDetail,
-  onToggleShowSubagents,
   autoRenameCandidates,
   autoRenameSignal,
   projectFilter,
@@ -763,14 +787,13 @@ function ThreadActions({
 }: {
   archived: boolean;
   isShowingDetail: boolean;
-  showChildThreads: boolean;
+  visibilityActions: ReactElement;
   onArchiveFilterChange: (scope: ThreadScope) => Promise<void> | void;
   onForkCreated: (threadId: string) => void;
   onThreadRemoved: (threadId: string) => void;
   onRefresh: () => Promise<unknown>;
   onThreadsChanged: () => Promise<unknown> | void;
   onToggleDetail: () => void;
-  onToggleShowSubagents: () => void;
   autoRenameCandidates: CodexThread[];
   autoRenameSignal: AbortSignal;
   projectFilter: WorkingDirectoryFilter;
@@ -1046,12 +1069,7 @@ function ThreadActions({
           icon={subagentIcon}
           target={<ThreadSubagentsList parent={thread} archived={archived} />}
         />
-        <Action
-          title={showChildThreads ? "Hide Child Threads" : "Show Child Threads"}
-          icon={showChildThreads ? Icon.EyeDisabled : subagentIcon}
-          shortcut={{ modifiers: ["cmd", "shift"], key: "s" }}
-          onAction={onToggleShowSubagents}
-        />
+        {visibilityActions}
       </ActionPanel.Section>
     </ActionPanel>
   );

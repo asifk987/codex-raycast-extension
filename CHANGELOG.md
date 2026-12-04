@@ -3,6 +3,7 @@
 ## [Streaming Search, Search Projects, and Bug Fixes] - {PR_MERGE_DATE}
 
 - Transcript search streams results on Codex CLI 0.171 or later. Show Matches lists all message matches and opens them in context. Results refresh after archiving or renaming a thread
+- Search Threads hides Guardian approval reviews by default. Use Show Guardian Reviews to include them
 - Thread icons now match their source badge colors. Removed live status badges and the Needs Attention section because they could miss activity in other Codex sessions
 - Added permanent thread deletion with confirmation
 - Thread badges show the originating client, model version, and parent folder. Click the Git branch to copy it

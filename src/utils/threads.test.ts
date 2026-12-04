@@ -67,6 +67,36 @@ test("sorts child threads into subagents, automations, and maintenance", async (
   );
 });
 
+test("Guardian reviews have their own search visibility even without a parent ID", async () => {
+  const { isVisibleInThreadSearch } = await threadsModule;
+  const guardian = buildThread({ source: { subAgent: { other: "guardian" } } });
+  const childrenOnly = { showChildThreads: true, showGuardianReviews: false };
+  const guardiansOnly = { showChildThreads: false, showGuardianReviews: true };
+  assert.equal(isVisibleInThreadSearch(guardian, childrenOnly), false);
+  assert.equal(isVisibleInThreadSearch(guardian, guardiansOnly), true);
+  assert.equal(
+    isVisibleInThreadSearch(
+      { ...guardian, parentThreadId: "parent" },
+      guardiansOnly,
+    ),
+    true,
+  );
+  assert.equal(
+    isVisibleInThreadSearch(
+      buildThread({ parentThreadId: "parent" }),
+      guardiansOnly,
+    ),
+    false,
+  );
+  assert.equal(
+    isVisibleInThreadSearch(
+      buildThread({ name: "Guardian review" }),
+      childrenOnly,
+    ),
+    true,
+  );
+});
+
 test("splits direct children from deeper descendants, newest id wins", async () => {
   const { partitionThreadDescendants } = await threadsModule;
 
