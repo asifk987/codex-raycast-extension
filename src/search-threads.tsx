@@ -494,7 +494,7 @@ export default function CodexThreadsCommand() {
       <Action
         title={showChildThreads ? "Hide Child Threads" : "Show Child Threads"}
         icon={showChildThreads ? Icon.EyeDisabled : subagentIcon}
-        shortcut={{ modifiers: ["cmd", "shift"], key: "s" }}
+        shortcut={Keyboard.Shortcut.Common.Duplicate}
         onAction={() => setShowChildThreads(!showChildThreads)}
       />
       <Action
